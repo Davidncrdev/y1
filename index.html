@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>David kabre | Conversor YouTube a MP4</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #1aa9bc;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --error: #e74c3c;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 2.5rem;
+            position: relative;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-header h3 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.8rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        input[type="url"], select {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: #f9f9f9;
+        }
+
+        input[type="url"]:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #16a085;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(26, 188, 156, 0.3);
+        }
+
+        .btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Indicador de progreso mejorado */
+        .progress-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .progress-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 1.5rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+            border-radius: 6px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .step-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .step.active .step-icon {
+            background: var(--accent);
+            color: white;
+        }
+
+        .step.completed .step-icon {
+            background: var(--success);
+            color: white;
+        }
+
+        .time-estimate {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-top: 1rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .disclaimer {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #fff9e6;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card-header">
+            <h3>Convertir Video de YouTube a MP4</h3>
+            <p>Conversión rápida y optimizada para contenido educativo</p>
+        </div>
+        
+        <form id="downloadForm">
+            <div class="form-group">
+                <label for="url"><i class="fas fa-link"></i> URL de YouTube:</label>
+                <input type="url" id="url" name="url" placeholder="https://www.youtube.com/watch?v=..." required>
+            </div>
+            
+            <div class="form-group">
+                <label for="quality"><i class="fas fa-hd-video"></i> Calidad de Video:</label>
+                <select id="quality" name="quality">
+                    <option value="720">720p (HD Recomendado)</option>
+                    <option value="480">480p (Calidad Estándar)</option>
+                    <option value="360">360p (Baja Calidad)</option>
+                    <option value="240">240p (Muy Baja Calidad)</option>
+                    <option value="best">Mejor Calidad Disponible</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn" id="convertBtn">
+                <i class="fas fa-download"></i> Convertir y Descargar MP4
+            </button>
+        </form>
+        
+        <!-- Indicador de progreso mejorado -->
+        <div id="progressContainer" class="progress-container hidden">
+            <div class="progress-header">
+                <i class="fas fa-cog fa-spin"></i>
+                <h4>Procesando Video</h4>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="progress-steps">
+                <div class="step active" id="step1">
+                    <div class="step-icon">1</div>
+                    <span>Analizando</span>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-icon">2</div>
+                    <span>Descargando</span>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-icon">3</div>
+                    <span>Convirtiendo</span>
+                </div>
+                <div class="step" id="step4">
+                    <div class="step-icon">4</div>
+                    <span>Finalizando</span>
+                </div>
+            </div>
+            
+            <div class="time-estimate" id="timeEstimate">
+                Tiempo estimado: 1-3 minutos
+            </div>
+            
+            <div id="progressDetails" style="margin-top: 1rem; font-size: 0.9rem; color: #7f8c8d;"></div>
+        </div>
+        
+        <div id="resultMessage" class="hidden"></div>
+        
+        
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('downloadForm');
+            const convertBtn = document.getElementById('convertBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressFill = document.getElementById('progressFill');
+            const timeEstimate = document.getElementById('timeEstimate');
+            const progressDetails = document.getElementById('progressDetails');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            // Elementos de los pasos
+            const steps = {
+                step1: document.getElementById('step1'),
+                step2: document.getElementById('step2'),
+                step3: document.getElementById('step3'),
+                step4: document.getElementById('step4')
+            };
+            
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const url = document.getElementById('url').value;
+                const quality = document.getElementById('quality').value;
+                
+                // Validar URL de YouTube
+                if (!isValidYouTubeUrl(url)) {
+                    showError('Por favor, ingresa una URL válida de YouTube');
+                    return;
+                }
+                
+                // Iniciar proceso de conversión
+                await startConversion(url, quality);
+            });
+            
+            function isValidYouTubeUrl(url) {
+                const pattern = /^(https?:\/\/)?(www\.)?(youtube\.com\/(watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+                return pattern.test(url);
+            }
+            
+            async function startConversion(url, quality) {
+                // Deshabilitar formulario
+                convertBtn.disabled = true;
+                convertBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+                
+                // Mostrar progreso
+                progressContainer.classList.remove('hidden');
+                resultMessage.classList.add('hidden');
+                
+                // Resetear progreso
+                resetProgress();
+                
+                try {
+                    // Paso 1: Analizando video
+                    updateProgress(10, 'Analizando información del video...');
+                    activateStep('step1');
+                    
+                    // Simular tiempo de análisis
+                    await delay(1500);
+                    
+                    // Paso 2: Descargando
+                    updateProgress(30, 'Descargando contenido del video...');
+                    activateStep('step2');
+                    
+                    // Enviar solicitud al servidor
+                    const formData = new FormData();
+                    formData.append('url', url);
+                    formData.append('quality', quality);
+                    
+                    const response = await fetch('download.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`Error del servidor: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        // Paso 3: Convirtiendo
+                        updateProgress(70, 'Convirtiendo a formato MP4...');
+                        activateStep('step3');
+                        
+                        // Simular tiempo de conversión
+                        await delay(2000);
+                        
+                        // Paso 4: Finalizando
+                        updateProgress(90, 'Preparando descarga...');
+                        activateStep('step4');
+                        
+                        await delay(1000);
+                        
+                        // Completar
+                        updateProgress(100, '¡Conversión completada!');
+                        
+                        // Mostrar éxito
+                        showSuccess(data);
+                        
+                        // Descargar automáticamente
+                        setTimeout(() => {
+                            downloadFile(data.download_url, data.filename);
+                        }, 1000);
+                        
+                    } else {
+                        throw new Error(data.error || 'Error desconocido en la conversión');
+                    }
+                    
+                } catch (error) {
+                    console.error('Error:', error);
+                    showError(`Error en la conversión: ${error.message}`);
+                } finally {
+                    // Rehabilitar formulario
+                    convertBtn.disabled = false;
+                    convertBtn.innerHTML = '<i class="fas fa-download"></i> Convertir y Descargar MP4';
+                }
+            }
+            
+            function resetProgress() {
+                progressFill.style.width = '0%';
+                progressDetails.textContent = '';
+                
+                // Resetear todos los pasos
+                Object.values(steps).forEach(step => {
+                    step.classList.remove('active', 'completed');
+                });
+            }
+            
+            function updateProgress(percent, details = '') {
+                progressFill.style.width = `${percent}%`;
+                if (details) {
+                    progressDetails.textContent = details;
+                }
+                
+                // Actualizar tiempo estimado
+                if (percent < 30) {
+                    timeEstimate.textContent = 'Tiempo estimado: 2-4 minutos';
+                } else if (percent < 70) {
+                    timeEstimate.textContent = 'Tiempo estimado: 1-2 minutos';
+                } else {
+                    timeEstimate.textContent = 'Tiempo estimado: menos de 1 minuto';
+                }
+            }
+            
+            function activateStep(stepId) {
+                // Marcar paso anterior como completado
+                Object.keys(steps).forEach(key => {
+                    if (key !== stepId) {
+                        if (getStepIndex(key) < getStepIndex(stepId)) {
+                            steps[key].classList.add('completed');
+                            steps[key].classList.remove('active');
+                        } else {
+                            steps[key].classList.remove('active', 'completed');
+                        }
+                    }
+                });
+                
+                // Activar paso actual
+                steps[stepId].classList.add('active');
+            }
+            
+            function getStepIndex(stepId) {
+                const stepOrder = ['step1', 'step2', 'step3', 'step4'];
+                return stepOrder.indexOf(stepId);
+            }
+            
+            function showSuccess(data) {
+                resultMessage.className = 'success-message';
+                resultMessage.innerHTML = `
+                    <h4><i class="fas fa-check-circle"></i> ¡Conversión Exitosa!</h4>
+                    <p><strong>Video:</strong> ${data.title}</p>
+                    <p><strong>Tamaño:</strong> ${formatFileSize(data.filesize)}</p>
+                    <p>La descarga comenzará automáticamente...</p>
+                    <button class="btn" onclick="resetForm()" style="margin-top: 1rem; background: var(--success);">
+                        <i class="fas fa-redo"></i> Convertir Otro Video
+                    </button>
+                `;
+                resultMessage.classList.remove('hidden');
+                progressContainer.classList.add('hidden');
+            }
+            
+            function showError(message) {
+                resultMessage.className = 'error-message';
+                resultMessage.innerHTML = `
+                    <h4><i class="fas fa-exclamation-triangle"></i> Error</h4>
+                    <p>${message}</p>
+                    <button class="btn" onclick="resetForm()" style="margin-top: 1rem; background: var(--error);">
+                        <i class="fas fa-redo"></i> Intentar Nuevamente
+                    </button>
+                `;
+                resultMessage.classList.remove('hidden');
+                progressContainer.classList.add('hidden');
+            }
+            
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            function downloadFile(url, filename) {
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            function delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+            
+            // Función global para resetear el formulario
+            window.resetForm = function() {
+                form.reset();
+                resultMessage.classList.add('hidden');
+                progressContainer.classList.add('hidden');
+                convertBtn.disabled = false;
+                convertBtn.innerHTML = '<i class="fas fa-download"></i> Convertir y Descargar MP4';
+            };
+        });
+    </script>
+</body>
+</html>

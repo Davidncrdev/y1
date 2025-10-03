@@ -1,0 +1,20 @@
+# .htaccess para optimizar descargas
+<IfModule mod_headers.c>
+    # Habilitar compresión
+    SetOutputFilter DEFLATE
+    
+    # Cache para archivos MP4
+    <FilesMatch "\.(mp4)$">
+        Header set Cache-Control "max-age=86400, public"
+    </FilesMatch>
+    
+    # Permitir descargas de archivos grandes
+    LimitRequestBody 0
+</IfModule>
+
+# Aumentar límites de PHP
+php_value upload_max_filesize 500M
+php_value post_max_size 500M
+php_value max_execution_time 600
+php_value max_input_time 600
+php_value memory_limit 1G
